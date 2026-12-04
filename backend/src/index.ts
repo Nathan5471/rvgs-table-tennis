@@ -15,7 +15,7 @@ app.use(cors(corsOptions));
 app.use(cookieParser());
 app.use(express.json());
 
-app.use("/auth", authRouter);
+app.use("/api/auth", authRouter);
 
 if (process.env.IS_DEV) {
   app.use(

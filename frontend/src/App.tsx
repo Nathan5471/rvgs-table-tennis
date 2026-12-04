@@ -1,8 +1,12 @@
+import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+
 function App() {
   return (
-    <div>
-      <h1>RVGS Table Tennis</h1>
-    </div>
+    <Router>
+      <Routes>
+        <Route path="/" element={<div>RVGS Table Tennis</div>} />
+      </Routes>
+    </Router>
   );
 }
 
