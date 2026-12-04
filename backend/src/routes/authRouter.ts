@@ -1,5 +1,6 @@
 import express from "express";
 import { signup, login } from "../controllers/authController";
+import authenticate from "../middleware/authenticate";
 
 const router = express.Router();
 
@@ -31,6 +32,11 @@ router.post("/login", async (req: any, res: any) => {
   }
 
   await login(req, res);
+});
+
+router.get("/me", authenticate, (req: any, res: any) => {
+  const cleanedUser = { id: req.user.id, username: req.user.username };
+  return res.status(200).json({ user: cleanedUser });
 });
 
 export default router;
