@@ -1,5 +1,11 @@
 import express from "express";
-import { signup, login } from "../controllers/authController";
+import {
+  signup,
+  login,
+  updateAccountType,
+} from "../controllers/authController";
+import { accountTypeEnum } from "../db/schema";
+import type { AccountType } from "../db/schema";
 import authenticate from "../middleware/authenticate";
 
 const router = express.Router();
@@ -32,6 +38,24 @@ router.post("/login", async (req: any, res: any) => {
   }
 
   await login(req, res);
+});
+
+router.post("/update/accountType", authenticate, async (req: any, res: any) => {
+  const { accountType, userId } = req.body as {
+    accountType: AccountType;
+    userId: number;
+  };
+
+  if (!accountType || !userId) {
+    return res
+      .status(400)
+      .json({ error: "Account type and user ID are required" });
+  }
+  if (!accountTypeEnum.enumValues.includes(accountType)) {
+    return res.status(400).json({ error: "Invalid account type" });
+  }
+
+  await updateAccountType(req, res);
 });
 
 router.get("/me", authenticate, (req: any, res: any) => {

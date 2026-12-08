@@ -1,5 +1,6 @@
 import { db } from "../db/db";
 import { usersTable } from "../db/schema";
+import type { AccountType } from "../db/schema";
 import { eq } from "drizzle-orm";
 import bcrypt from "bcrypt";
 import generateToken from "../utils/generateToken";
@@ -19,9 +20,14 @@ export const signup = async (req: any, res: any) => {
     if (existingUsers.length > 0) {
       return res.status(400).json({ error: "Username already exists" });
     }
+    const firstUser = (await db.$count(usersTable)) == 0;
 
     const hashedPassword = await bcrypt.hash(password, 10);
-    await db.insert(usersTable).values({ username, password: hashedPassword });
+    await db.insert(usersTable).values({
+      username,
+      password: hashedPassword,
+      accountType: firstUser ? "admin" : "player",
+    });
 
     return res.status(201).json({ message: "User signed up successfully" });
   } catch (error) {
@@ -62,5 +68,39 @@ export const login = async (req: any, res: any) => {
   } catch (error) {
     console.log("Error logging in user:", error);
     return res.status(500).json({ error: "Failed to login" });
+  }
+};
+
+export const updateAccountType = async (req: any, res: any) => {
+  const { accountType, userId } = req.body as {
+    accountType: AccountType;
+    userId: number;
+  };
+
+  try {
+    const user = req.user;
+    if (user.accountType !== "admin") {
+      return res
+        .status(403)
+        .json({ error: "Only admins can update account types" });
+    }
+
+    const userToUpdate = await db
+      .select()
+      .from(usersTable)
+      .where(eq(usersTable.id, userId))
+      .execute();
+    if (userToUpdate.length === 0) {
+      return res.status(404).json({ error: "User not found" });
+    }
+
+    await db
+      .update(usersTable)
+      .set({ accountType })
+      .where(eq(usersTable.id, userId))
+      .execute();
+  } catch (error) {
+    console.log("Error updating account type:", error);
+    return res.status(500).json({ error: "Failed to update account type" });
   }
 };
