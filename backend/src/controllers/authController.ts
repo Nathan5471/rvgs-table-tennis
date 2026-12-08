@@ -1,8 +1,9 @@
 import { db } from "../db/db";
-import { usersTable } from "../db/schema";
+import { usersTable, invitesTable } from "../db/schema";
 import type { AccountType } from "../db/schema";
 import { eq } from "drizzle-orm";
 import bcrypt from "bcrypt";
+import crypto from "node:crypto";
 import generateToken from "../utils/generateToken";
 
 export const signup = async (req: any, res: any) => {
@@ -80,9 +81,7 @@ export const updateAccountType = async (req: any, res: any) => {
   try {
     const user = req.user;
     if (user.accountType !== "admin") {
-      return res
-        .status(403)
-        .json({ error: "Only admins can update account types" });
+      return res.status(403).json({ error: "Unauthorized" });
     }
 
     const userToUpdate = await db
@@ -102,5 +101,51 @@ export const updateAccountType = async (req: any, res: any) => {
   } catch (error) {
     console.log("Error updating account type:", error);
     return res.status(500).json({ error: "Failed to update account type" });
+  }
+};
+
+export const inviteUser = async (req: any, res: any) => {
+  const { accountType } = req.body as { accountType: AccountType };
+  const user = req.user;
+
+  if (user.accountType !== "admin") {
+    return res.status(403).json({ error: "Unauthorized" });
+  }
+
+  try {
+    const expirationDate = new Date();
+    expirationDate.setDate(expirationDate.getDate() + 7);
+    let inviteCode = "";
+    let attempts = 0;
+    let created = false;
+    while (attempts < 5) {
+      attempts++;
+      inviteCode = crypto.randomBytes(5).toString("hex").toUpperCase();
+      try {
+        await db
+          .insert(invitesTable)
+          .values({
+            inviteCode,
+            inviteType: accountType,
+            expirationDate: expirationDate.toISOString(),
+          })
+          .execute();
+        created = true;
+        break;
+      } catch (error: any) {
+        if (error.code === "23505") {
+          continue;
+        } else {
+          throw error;
+        }
+      }
+    }
+    if (!created) {
+      return res.status(500).json({ error: "Failed to generate invite" });
+    }
+    return res.status(201).json({ inviteCode });
+  } catch (error) {
+    console.log("Error generating invite:", error);
+    return res.status(500).json({ error: "Failed to generate invite" });
   }
 };

@@ -3,6 +3,7 @@ import {
   signup,
   login,
   updateAccountType,
+  inviteUser,
 } from "../controllers/authController";
 import { accountTypeEnum } from "../db/schema";
 import type { AccountType } from "../db/schema";
@@ -56,6 +57,20 @@ router.post("/update/accountType", authenticate, async (req: any, res: any) => {
   }
 
   await updateAccountType(req, res);
+});
+
+router.post("/invite", authenticate, async (req: any, res: any) => {
+  const { accountType } = req.body as { accountType: AccountType };
+
+  if (!accountType) {
+    return res.status(400).json({ error: "Account type is required" });
+  }
+
+  if (!accountTypeEnum.enumValues.includes(accountType)) {
+    return res.status(400).json({ error: "Invalid account type" });
+  }
+
+  await inviteUser(req, res);
 });
 
 router.get("/me", authenticate, (req: any, res: any) => {
