@@ -4,6 +4,9 @@ import {
   login,
   updateAccountType,
   inviteUser,
+  getInvites,
+  checkInvite,
+  cancelInvite,
 } from "../controllers/authController";
 import { accountTypeEnum } from "../db/schema";
 import type { AccountType } from "../db/schema";
@@ -24,6 +27,23 @@ router.post("/signup", async (req: any, res: any) => {
   }
 
   await signup(req, res);
+});
+
+router.post("/signup/:inviteCode", async (req: any, res: any) => {
+  const { username, password } = req.body as {
+    username: string;
+    password: string;
+  };
+  const { inviteCode } = req.params as { inviteCode: string };
+
+  if (!inviteCode) {
+    return res.status(400).json({ error: "Invite code is required" });
+  }
+  if (!username || !password) {
+    return res
+      .status(400)
+      .json({ error: "Username and password are required" });
+  }
 });
 
 router.post("/login", async (req: any, res: any) => {
@@ -77,5 +97,31 @@ router.get("/me", authenticate, (req: any, res: any) => {
   const cleanedUser = { id: req.user.id, username: req.user.username };
   return res.status(200).json({ user: cleanedUser });
 });
+
+router.get("/invites", authenticate, getInvites);
+
+router.get("/check-invite/:inviteCode", async (req: any, res: any) => {
+  const { inviteCode } = req.params as { inviteCode: string };
+
+  if (!inviteCode) {
+    return res.status(400).json({ error: "Invite code is required" });
+  }
+
+  await checkInvite(req, res);
+});
+
+router.delete(
+  "/cancel-invite/:inviteId",
+  authenticate,
+  async (req: any, res: any) => {
+    const { inviteId } = req.params as { inviteId: string };
+
+    if (!inviteId) {
+      return res.status(400).json({ error: "Invite ID is required" });
+    }
+
+    await cancelInvite(req, res);
+  },
+);
 
 export default router;
