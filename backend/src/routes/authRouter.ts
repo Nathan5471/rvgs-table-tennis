@@ -93,6 +93,10 @@ router.post("/invite", authenticate, async (req: any, res: any) => {
   await inviteUser(req, res);
 });
 
+router.post("/logout", authenticate, (req: any, res: any) => {
+  res.clearCookie("token");
+});
+
 router.get("/me", authenticate, (req: any, res: any) => {
   const cleanedUser = { id: req.user.id, username: req.user.username };
   return res.status(200).json({ user: cleanedUser });
