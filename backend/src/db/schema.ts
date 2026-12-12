@@ -15,8 +15,7 @@ export const usersTable = pgTable("users", {
 });
 
 export const invitesTable = pgTable("invites", {
-  id: serial("id").primaryKey(),
-  inviteCode: text("invite_code").notNull().unique(),
+  inviteCode: text("invite_code").primaryKey(),
   inviteType: accountTypeEnum("invite_type").notNull(),
   expirationDate: text("expiration_date").notNull(),
 });

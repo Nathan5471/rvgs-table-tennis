@@ -96,7 +96,10 @@ export const checkInviteCode = async (
   return response.data;
 };
 
-export const cancelInvite = async (inviteId: number, signal?: AbortSignal) => {
-  const response = await api.delete(`/cancel-invite/${inviteId}`, { signal });
+export const cancelInvite = async (
+  inviteCode: string,
+  signal?: AbortSignal,
+) => {
+  const response = await api.delete(`/cancel-invite/${inviteCode}`, { signal });
   return response.data;
 };

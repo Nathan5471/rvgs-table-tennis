@@ -115,13 +115,13 @@ router.get("/check-invite/:inviteCode", async (req: any, res: any) => {
 });
 
 router.delete(
-  "/cancel-invite/:inviteId",
+  "/cancel-invite/:inviteCode",
   authenticate,
   async (req: any, res: any) => {
-    const { inviteId } = req.params as { inviteId: string };
+    const { inviteCode } = req.params as { inviteCode: string };
 
-    if (!inviteId) {
-      return res.status(400).json({ error: "Invite ID is required" });
+    if (!inviteCode) {
+      return res.status(400).json({ error: "Invite code is required" });
     }
 
     await cancelInvite(req, res);

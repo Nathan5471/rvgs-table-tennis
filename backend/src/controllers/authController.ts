@@ -246,7 +246,7 @@ export const checkInvite = async (req: any, res: any) => {
 
 export const cancelInvite = async (req: any, res: any) => {
   const user = req.user;
-  const { inviteId } = req.params as { inviteId: string };
+  const { inviteCode } = req.params as { inviteCode: string };
 
   if (user.accountType !== "admin") {
     return res.status(403).json({ error: "Unauthorized" });
@@ -256,7 +256,7 @@ export const cancelInvite = async (req: any, res: any) => {
     const invite = await db
       .select()
       .from(invitesTable)
-      .where(eq(invitesTable.id, parseInt(inviteId)))
+      .where(eq(invitesTable.inviteCode, inviteCode))
       .execute();
 
     if (invite.length === 0) {
@@ -265,7 +265,7 @@ export const cancelInvite = async (req: any, res: any) => {
 
     await db
       .delete(invitesTable)
-      .where(eq(invitesTable.id, parseInt(inviteId)))
+      .where(eq(invitesTable.inviteCode, inviteCode))
       .execute();
     return res.status(200).json({ message: "Invite canceled successfully" });
   } catch (error) {
